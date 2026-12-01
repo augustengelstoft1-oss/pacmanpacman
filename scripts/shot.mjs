@@ -137,30 +137,30 @@ async function checkPage(browser, port, scenario) {
     }
     await evaluate("document.fonts.ready.then(() => true)");
     const page = await evaluate(`(() => {
-      const heading = document.querySelector("main > h1");
+      const heading = document.querySelector("main h1");
       const bounds = heading?.getBoundingClientRect();
       return {
         title: document.title,
         language: document.documentElement.lang,
         heading: heading?.textContent,
         headings: document.querySelectorAll("h1").length,
-        introduction: document.querySelector("main > p")?.textContent,
+        board: Boolean(document.querySelector("main canvas")),
+        start: Boolean(document.querySelector("main .start-button")),
         viewport: document.querySelector('meta[name="viewport"]')?.content,
         assets: [...document.querySelectorAll('script[type="module"][src], link[rel="stylesheet"]')]
           .map(element => element.src || element.href),
         styled: heading ? parseFloat(getComputedStyle(heading).fontSize) >= 32 &&
-          getComputedStyle(document.body).display === "grid" &&
-          getComputedStyle(document.documentElement).backgroundColor === "rgb(248, 250, 252)" : false,
+          getComputedStyle(document.documentElement).backgroundColor === "rgb(8, 11, 18)" : false,
         fits: bounds ? bounds.left >= 0 && bounds.right <= innerWidth &&
-          bounds.top >= 0 && bounds.bottom <= innerHeight &&
           document.documentElement.scrollWidth <= innerWidth : false
       };
     })()`);
-    assert.equal(page.title, "Hello, world!");
+    assert.equal(page.title, "Afterlight — The Last Exit");
     assert.equal(page.language, "en");
-    assert.equal(page.heading, "Hello, world!");
+    assert.ok(page.heading?.startsWith("Light the way"), "The game heading must render.");
     assert.equal(page.headings, 1);
-    assert.equal(page.introduction, "Your next static web app starts here.");
+    assert.ok(page.board, "The game board canvas must render.");
+    assert.ok(page.start, "The start button must render.");
     assert.equal(page.viewport, "width=device-width, initial-scale=1.0");
     assert.ok(page.styled, "The built stylesheet must affect the heading.");
     assert.ok(page.fits, "The heading must fit the viewport without horizontal overflow.");
